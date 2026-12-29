@@ -174,7 +174,7 @@ $("legC").hidden=!PS.some(p=>info[p.id].l==="conj");
 
 /* ---------- blocos: cada bloco guarda pontos {id,x,g}, ligações e o contorno por geração ---------- */
 const W=190,GAP=24,ST=W+GAP;
-let foco=EU,direta=false,visto,adia=null,leva=null;
+let foco=EU,direta=false,visto,adia=null,leva=null,longe={};
 const ok=id=>!direta||info[id].perto;
 const bl=()=>({n:[],e:[],c:{}});
 const pt=(b,id,x,gr)=>{b.n.push({id,x,g:gr});ext(b,gr,x-W/2,x+W/2)};
@@ -193,13 +193,17 @@ function desce(id,gr,lado=1,menos=null){
   const so=fs.filter(k=>!P[outro(k)]);
   if(so.length){const q=grupo(so,gr+1,k=>desce(k,gr+1));if(q.k.length){junta(b,q.b,0);b.e.push({a:[0],x:0,k:q.k,g:gr})}}
   let ult=0;
-  for(const c of cs){visto.add(c);const q=grupo(fs.filter(k=>outro(k)===c),gr+1,k=>desce(k,gr+1));
+  for(const c of cs){visto.add(c);
+    /* na árvore principal, os pais de quem se casou com um irmão ou tio da mesma geração aparecem acima dele */
+    const sg=foco===EU&&!direta&&!gr?pais(c).filter(k=>!visto.has(k)&&ok(k)):[];sg.forEach(k=>visto.add(k));
+    const q=grupo(fs.filter(k=>outro(k)===c),gr+1,k=>desce(k,gr+1));
     let m=ult+lado*ST/2;
-    if(q.k.length){const f=lado>0?folga(b,q.b):folga(q.b,b);if(f>-Infinity)m=lado>0?Math.max(m,f):Math.min(m,-f);junta(b,q.b,m)}
-    let x=m+lado*ST/2;
+    if(q.k.length){const f=lado>0?folga(b,q.b):folga(q.b,b);const m0=ult+lado*(ST+(longe[c]||0))/2;m=lado>0?Math.max(m0,f):Math.min(m0,-f);junta(b,q.b,m)}
+    let x=m+lado*ST/2;x=lado>0?Math.max(x,ult+ST+(longe[c]||0)):Math.min(x,ult-ST-(longe[c]||0));
     /* filhos só do cônjuge ficam embaixo dele */
     const s=grupo(filhos(c).filter(k=>!visto.has(k)&&ok(k)&&!P[G(k).pai===c?G(k).mae:G(k).pai]),gr+1,k=>desce(k,gr+1));
     if(s.k.length){const f=lado>0?folga(b,s.b):folga(s.b,b);if(f>-Infinity)x=lado>0?Math.max(x,f):Math.min(x,-f);junta(b,s.b,x);b.e.push({a:[x],x,k:s.k.map(v=>v+x),g:gr})}
+    if(sg.length){const o=bl(),xs=sg.map((_,i)=>(i-(sg.length-1)/2)*ST);sg.forEach((k,i)=>{pt(o,k,xs[i],gr-1);o.n.at(-1).de=c});o.c={};o.e.push({a:xs,x:0,k:[0],g:gr-1});junta(b,o,x)}
     pt(b,c,x,gr);b.e.push({a:[ult,x],x:m,k:q.k.map(v=>v+m),g:gr});ult=x}
   return b;
 }
@@ -238,9 +242,14 @@ function sobeB(id,gr,lado,par=null){
   const ir=filhos(p||m).filter(k=>k!==id&&ok(k)&&(!p||!m||(G(k).pai===p&&G(k).mae===m)));
   if(p&&m&&uniao(p,m).espelha)ir.reverse();
   const[q,x]=linha(ir);
-  const b=casal(p,m,gr-1,q),r=bl();junta(r,b,-x);return r;
+  const b=casal(p,m,gr-1,q),r=bl();junta(r,b,-x);r.n.forEach(n=>n.de&&ext(r,n.g,n.x-W/2,n.x+W/2));return r;
 }
-function monta(){
+/* se os pais de um cônjuge caírem em cima de alguém, o cônjuge se afasta e o desenho é refeito */
+function monta(){longe={};for(let i=0;;i++){const b=arma(),d={};
+  for(const n of b.n)if(n.de)for(const o of b.n)if(o.g===n.g&&o.de!==n.de&&Math.abs(o.x-n.x)<W+GAP-1){
+    const c=b.n.find(v=>v.id===n.de),fora=c.x<b.n.find(v=>v.id===conj(n.de)[0]).x?-1:1;d[n.de]=Math.max(d[n.de]||0,ST-fora*(n.x-o.x))}
+  if(i>5||!Object.keys(d).length)return b;for(const c in d)longe[c]=(longe[c]||0)+d[c]}}
+function arma(){
   visto=new Set();const s=conj(foco).filter(ok)[0];
   if(!s)return sobeB(foco,0,0);
   const fs=filhos(foco).filter(k=>filhos(s).includes(k)&&ok(k));
@@ -260,7 +269,7 @@ const alto=id=>G(id).destaque?22:0,FD=28;
 function card(n){const p=G(n.id),i=info[n.id],esconde=ids=>ids.some(x=>ok(x)&&!visto.has(x));
   const oculta=n.id!==foco&&esconde([...pais(n.id),...filhos(n.id),...irmaos(n.id)]);
   return`<div class="no l-${i.l}${p.nome?"":" vago"}${p.destaque?" dst":""}" data-n="${esc(n.id)}">${p.nome?`<button class="circ" ${p.inteiras?`data-g="${esc(n.id)}" aria-label="Ver a foto grande de ${esc(p.nome)}"`:`data-v="${esc(n.id)}" aria-label="Ver as informações de ${esc(p.nome)}"`}>${cara(p)}</button>`:`<div class="circ">${cara(p)}</div>`}
-  ${p.nome?`<button class="tx" data-v="${esc(n.id)}" title="Ver as informações">`:'<div class="tx">'}<b>${esc(i.t)}</b><span class="n">${esc(nome(p))}</span>${datas(p)?`<span class="d">${esc(datas(p))}</span>`:""}${p.local?`<span class="d">${esc(p.local)}</span>`:""}${p.nome?"</button>":"</div>"}
+  ${p.nome?`<button class="tx" data-v="${esc(n.id)}" title="Ver as informações">`:'<div class="tx">'}<b>${esc(i.t)}</b><span class="n">${esc(p.apelido||nome(p))}</span>${datas(p)?`<span class="d">${esc(datas(p))}</span>`:""}${p.local?`<span class="d">${esc(p.local)}</span>`:""}${p.nome?"</button>":"</div>"}
   ${oculta?`<button class="mais" data-c="${esc(n.id)}">Ver família</button>`:""}</div>`}
 /* meio do maior trecho entre a e z sem ligações de filhos, para o texto do casamento */
 function livre(b,gr,a,z){let m=(a+z)/2,t=0;
@@ -303,10 +312,10 @@ function verso(id){const p=G(id),i=idade(p),nm=ids=>ids.filter(x=>G(x).nome).map
   c=(t,v)=>v?`<h3>${t}</h3><p>${v}</p>`:"",um=(ids,m,f,pl)=>ids.length>1?pl:ids.length&&F(ids[0])?f:m,cj=conj(id),fi=filhos(id),ir=irmaos(id).filter(x=>!meio(id,x)),mi=irmaos(id).filter(x=>meio(id,x));
   return`<h2>${esc(p.completo||p.nome)}</h2><div class="pr">${esc(info[id].t)}</div>`
   +c("Observação",esc(p.historia))
-  +c("Nascimento",[p.nasc&&esc(p.nasc)+(i&&!p.falec?` (${i})`:""),esc(p.local)].filter(Boolean).join("<br>"))
+  +c("Nascimento",[p.nasc&&esc(p.nasc)+(p.hora?", às "+esc(p.hora):"")+(i&&!p.falec?` (${i})`:""),esc(p.local)].filter(Boolean).join("<br>"))
   +(p.idadeDita&&!p.nasc?c("Idade",`${esc(p.idadeDita.anos)} anos (em ${esc(p.idadeDita.em)})`):"")
   +c("Falecimento",p.falec?esc(p.falec)+(i?` (aos ${i})`:""):p.falecido?"Em memória":"")
-  +c(um(pais(id).filter(x=>G(x).nome),"Pai","Mãe","Pais"),nm(pais(id)))+cj.filter(x=>G(x).nome).map(x=>{const u=uniao(id,x);return c(u.separados?g(x,"Ex-marido","Ex-esposa"):g(x,"Marido","Esposa"),esc(G(x).nome)+(u.data?"<br>Casamento em "+esc(u.data):""))}).join("")+c(um(fi,"Filho","Filha",fi.every(F)?"Filhas":"Filhos"),nm(fi))+c(um(ir,"Irmão","Irmã",ir.every(F)?"Irmãs":"Irmãos"),nm(ir))+c(um(mi,"Meio-irmão","Meia-irmã",mi.every(F)?"Meias-irmãs":"Meios-irmãos"),nm(mi))
+  +c(um(pais(id).filter(x=>G(x).nome),"Pai","Mãe","Pais"),nm(pais(id)))+cj.filter(x=>G(x).nome).map(x=>{const u=uniao(id,x);return c(u.rotulos?.[x]?esc(u.rotulos[x]):u.separados?g(x,"Ex-marido","Ex-esposa"):g(x,"Marido","Esposa"),esc(G(x).nome)+(u.data?"<br>Casamento em "+esc(u.data):""))}).join("")+c(um(fi,"Filho","Filha",fi.every(F)?"Filhas":"Filhos"),nm(fi))+c(um(ir,"Irmão","Irmã",ir.every(F)?"Irmãs":"Irmãos"),nm(ir))+c(um(mi,"Meio-irmão","Meia-irmã",mi.every(F)?"Meias-irmãs":"Meios-irmãos"),nm(mi))
   +`<div class="vt">Toque para voltar à foto</div>`}
 /* foto inteira, ao tocar na foto */
 function grande(id){const p=G(id),t=$("trilho");fecha(true);$("gn").textContent=p.nome;
@@ -346,7 +355,7 @@ $("idx").innerHTML=com.map(p=>`<button data-f="${esc(p.id)}">${esc(p.nome)}</but
 $("fichas").innerHTML=com.map(p=>`<article class="ficha" id="f-${esc(p.id)}"><div class="fh">${p.inteiras?`<button class="circ" data-g="${esc(p.id)}" aria-label="Ver a foto inteira de ${esc(p.nome)}">${cara(p)}</button>`:`<div class="circ">${cara(p)}</div>`}<div><h2>${esc(p.completo||p.nome)}</h2>${esc(info[p.id].t)}${datas(p)?" · "+esc(datas(p)):""}</div></div><div class="fb">
  ${p.historia?`<div class="full"><h3>Observação</h3><p>${esc(p.historia)}</p></div>`:""}
  ${p.local?`<div><h3>Local de nascimento</h3><p>${esc(p.local)}</p></div>`:""}
- <div><h3>Pais</h3>${lk(pais(p.id))}</div><div><h3>Irmãos</h3>${irmaos(p.id).map(x=>lk([x])+(meio(p.id,x)?` (${g(x,"meio-irmão","meia-irmã")})`:"")).join("<br>")||"—"}</div><div><h3>Cônjuge</h3>${conj(p.id).map(x=>{const u=uniao(p.id,x);return lk([x])+(u.separados?" (separados)":"")+(u.data?"<br>Casamento em "+esc(u.data):"")}).join("<br>")||"—"}</div><div><h3>Filhos</h3>${lk(filhos(p.id))}</div>
+ <div><h3>Pais</h3>${lk(pais(p.id))}</div><div><h3>Irmãos</h3>${irmaos(p.id).map(x=>lk([x])+(meio(p.id,x)?` (${g(x,"meio-irmão","meia-irmã")})`:"")).join("<br>")||"—"}</div><div><h3>Cônjuge</h3>${conj(p.id).map(x=>{const u=uniao(p.id,x);return lk([x])+(u.rotulos?.[x]?` (${esc(u.rotulos[x].toLowerCase())})`:u.separados?" (separados)":"")+(u.data?"<br>Casamento em "+esc(u.data):"")}).join("<br>")||"—"}</div><div><h3>Filhos</h3>${lk(filhos(p.id))}</div>
  <div class="full"><button class="mais" style="--c:var(--op)" data-c="${esc(p.id)}">Ver na árvore</button></div></div></article>`).join("");
 function aba(p){$("arvore").hidden=p;$("pessoas").hidden=!p;$("seg").hidden=p;$("tA").classList.toggle("on",!p);$("tP").classList.toggle("on",p)}
 $("tA").onclick=()=>{aba(false);mostra()};$("tP").onclick=()=>aba(true);

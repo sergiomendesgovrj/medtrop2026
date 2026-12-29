@@ -1,6 +1,8 @@
 /* Dados da família. Um registro por pessoa.
    Campos: id, nome (resumido, vazio = "A identificar"), completo (aparece na ficha), sexo "M"/"F", pai, mae, conjuges [ids; o primeiro é o atual],
    nasc, falec (texto livre), falecido (true, se a data não é conhecida), idadeDita ({anos, em}: idade informada sem a data de nascimento), local, foto ("fotos/id.jpg", recorte quadrado do rosto), inteiras [fotos grandes que abrem ao tocar na foto], historia,
+   hora (do nascimento, aparece nas informações),
+   apelido (aparece embaixo da foto no lugar do nome; nas informações vai o nome),
    destaque (true = círculo maior com anel dourado),
    irmaos [ids] (só quando os pais não são conhecidos),
    parentesco (só para corrigir o que a página calcula sozinha).
@@ -11,7 +13,8 @@ const FAMILIA = {
   // Datas de casamento e separações, por casal
   unioes: [
     { casal: ["sergio", "roberta"], data: "18/07/2025" },
-    { casal: ["sergio", "mariana-cecilia"], separados: true },
+    // "rotulos" troca "Ex-esposa"/"Ex-marido" nas informações
+    { casal: ["sergio", "mariana-cecilia"], separados: true, rotulos: { "mariana-cecilia": "Mãe das gêmeas", sergio: "Pai das gêmeas" } },
     { casal: ["pai", "mae"], separados: true },
     // A Ana fica à esquerda do Milton, junto da irmã, para a Mariana não se afastar do Sergio
     { casal: ["milton", "ana-gomes"], esquerda: "ana-gomes" },
@@ -27,20 +30,22 @@ const FAMILIA = {
     { id: "sergio", destaque: true, nome: "Sergio Mendes", sexo: "M", nasc: "09/10/1972", foto: "fotos/sergio-2.jpg", inteiras: ["fotos/sergio-inteira-2.jpg", "fotos/casal-inteira.jpg"], pai: "pai", mae: "mae", conjuges: ["roberta"] },
     { id: "roberta", destaque: true, nome: "Roberta Nobre", completo: "Roberta Nobre de Araújo", sexo: "F", pai: "r-pai", mae: "r-mae", nasc: "19/03/1976", foto: "fotos/roberta.jpg", inteiras: ["fotos/casal-inteira.jpg"] },
     // Mãe das gêmeas e os pais dela
-    { id: "mariana-cecilia", nome: "Mariana Gomes", completo: "Mariana Cecília Gomes Silva", sexo: "F", foto: "fotos/mariana-cecilia.jpg", inteiras: ["fotos/mariana-cecilia-inteira.jpg"], pai: "milton", mae: "ana-gomes", parentesco: "Ex-esposa" },
+    { id: "mariana-cecilia", nome: "Mariana Gomes", completo: "Mariana Cecília Gomes Silva", sexo: "F", foto: "fotos/mariana-cecilia.jpg", inteiras: ["fotos/mariana-cecilia-inteira.jpg"], pai: "milton", mae: "ana-gomes", parentesco: "Mãe das gêmeas" },
     // Irmã da Mariana (quem é a mais velha: não informado)
-    { id: "mayara", nome: "Mayara Gomes", completo: "Mayara Cecília Gomes", sexo: "F", foto: "fotos/mayara-2.jpg", inteiras: ["fotos/mayara-2-inteira.jpg"], pai: "milton", mae: "ana-gomes", conjuges: ["serginho"], parentesco: "Tia materna das gêmeas", lado: "eu" },
-    { id: "serginho", nome: "Serginho", sexo: "M", foto: "fotos/serginho-2.jpg", inteiras: ["fotos/serginho-2-inteira.jpg"], parentesco: "Marido da Mayara", lado: "eu" },
+    { id: "mayara", apelido: "Dinda Mayara", nome: "Mayara Gomes", completo: "Mayara Cecília Gomes", sexo: "F", foto: "fotos/mayara-2.jpg", inteiras: ["fotos/mayara-2-inteira.jpg"], pai: "milton", mae: "ana-gomes", conjuges: ["serginho"], parentesco: "Tia materna das gêmeas", historia: "Dinda das gêmeas.", lado: "eu" },
+    { id: "ze-milton", nome: "Zé Milton", sexo: "M", foto: "fotos/ze-milton.jpg", inteiras: ["fotos/ze-milton-inteira.jpg"], parentesco: "Pai do Serginho", lado: "eu" },
+    { id: "nana", apelido: "Vovó Naná", nome: "Ana (Naná)", sexo: "F", foto: "fotos/nana.jpg", inteiras: ["fotos/nana-inteira.jpg"], parentesco: "Mãe do Serginho", lado: "eu" },
+    { id: "serginho", pai: "ze-milton", mae: "nana", apelido: "Dindo Serginho", nome: "Serginho", completo: "Sergio Lopes", sexo: "M", foto: "fotos/serginho-2.jpg", inteiras: ["fotos/serginho-2-inteira.jpg"], parentesco: "Marido da Mayara", historia: "Dindo das gêmeas.", lado: "eu" },
     { id: "miguel", nome: "Miguel Lopes", sexo: "M", nasc: "01/04/2017", foto: "fotos/miguel.jpg", inteiras: ["fotos/miguel-inteira.jpg"], pai: "serginho", mae: "mayara", parentesco: "Primo das gêmeas", lado: "eu" },
-    { id: "isabela", nome: "Isabela (Bebela)", sexo: "F", nasc: "23/03/2021", foto: "fotos/isabela.jpg", inteiras: ["fotos/isabela-inteira.jpg"], pai: "serginho", mae: "mayara", parentesco: "Prima das gêmeas", lado: "eu" },
-    { id: "julia", nome: "Júlia (Juju)", sexo: "F", nasc: "01/02/2023", foto: "fotos/julia.jpg", inteiras: ["fotos/julia-inteira.jpg"], pai: "serginho", mae: "mayara", parentesco: "Prima das gêmeas", lado: "eu" },
-    { id: "milton", nome: "Milton Carlos", completo: "Milton Carlos da Silva", sexo: "M", foto: "fotos/milton.jpg", inteiras: ["fotos/milton-inteira.jpg"], parentesco: "Avô materno das gêmeas", lado: "eu" },
-    { id: "ana-gomes", nome: "Ana Gomes", completo: "Ana Gomes da Silva", sexo: "F", foto: "fotos/ana-gomes.jpg", inteiras: ["fotos/ana-gomes-inteira.jpg"], parentesco: "Avó materna das gêmeas", lado: "eu" },
+    { id: "isabela", nome: "Isabela (Bebela)", sexo: "F", nasc: "23/03/2021", foto: "fotos/isabela-2.jpg", inteiras: ["fotos/bebela-juju-inteira.jpg"], pai: "serginho", mae: "mayara", parentesco: "Prima das gêmeas", lado: "eu" },
+    { id: "julia", nome: "Júlia (Juju)", sexo: "F", nasc: "01/02/2023", foto: "fotos/julia-2.jpg", inteiras: ["fotos/bebela-juju-inteira.jpg"], pai: "serginho", mae: "mayara", parentesco: "Prima das gêmeas", lado: "eu" },
+    { id: "milton", apelido: "Vovô Milton", nome: "Milton Carlos", completo: "Milton Carlos da Silva", sexo: "M", foto: "fotos/milton.jpg", inteiras: ["fotos/milton-inteira.jpg"], parentesco: "Avô materno das gêmeas", lado: "eu" },
+    { id: "ana-gomes", apelido: "Vovó Ana", nome: "Ana Gomes", completo: "Ana Gomes da Silva", sexo: "F", foto: "fotos/ana-gomes.jpg", inteiras: ["fotos/ana-gomes-inteira.jpg"], parentesco: "Avó materna das gêmeas", lado: "eu" },
     // Irmã da Ana (quem é a mais velha: não informado). Os pais das duas não foram informados
     { id: "maria-lucia", nome: "Maria Lúcia", sexo: "F", foto: "fotos/maria-lucia.jpg", inteiras: ["fotos/maria-lucia-inteira.jpg"], irmaos: ["ana-gomes"], parentesco: "Tia-avó das gêmeas", lado: "eu" },
     // Gêmeas
-    { id: "bia", nome: "Maria Beatriz (Bia)", completo: "Maria Beatriz Gomes Silva Mendes (Bia)", sexo: "F", nasc: "26/11/2015", foto: "fotos/bia-2.jpg", inteiras: ["fotos/bia-inteira.jpg"], pai: "sergio", mae: "mariana-cecilia", parentesco: "Filha (gêmea)" },
-    { id: "duda", nome: "Maria Eduarda (Duda)", completo: "Maria Eduarda Gomes Silva Mendes (Duda)", sexo: "F", nasc: "26/11/2015", foto: "fotos/duda.jpg", inteiras: ["fotos/duda-inteira.jpg"], pai: "sergio", mae: "mariana-cecilia", parentesco: "Filha (gêmea)" },
+    { id: "duda", nome: "Maria Eduarda (Duda)", completo: "Maria Eduarda Gomes Silva Mendes (Duda)", sexo: "F", nasc: "26/11/2015", hora: "0h06", foto: "fotos/duda.jpg", inteiras: ["fotos/duda-inteira.jpg"], pai: "sergio", mae: "mariana-cecilia", parentesco: "Filha (gêmea)" },
+    { id: "bia", nome: "Maria Beatriz (Bia)", completo: "Maria Beatriz Gomes Silva Mendes (Bia)", sexo: "F", nasc: "26/11/2015", hora: "0h09", foto: "fotos/bia-2.jpg", inteiras: ["fotos/bia-inteira.jpg"], pai: "sergio", mae: "mariana-cecilia", parentesco: "Filha (gêmea)" },
     // Filhos da Roberta. Pai ainda não informado.
     { id: "joel", nome: "Joel Nobre", completo: "Joel Nobre Cavalcante Adriano", sexo: "M", nasc: "24/01/1997", foto: "fotos/joel.jpg", inteiras: ["fotos/joel-inteira.jpg"], mae: "roberta", parentesco: "Filho da Roberta" },
     { id: "rebeca", nome: "Rebeca Nobre", completo: "Rebeca Nobre Cavalcante Adriano", sexo: "F", nasc: "27/05/2004", foto: "fotos/rebeca.jpg", inteiras: ["fotos/rebeca-inteira.jpg"], mae: "roberta", parentesco: "Filha da Roberta" },
@@ -54,8 +59,8 @@ const FAMILIA = {
     { id: "tiago-solange", nome: "Tiago", sexo: "M", mae: "solange" },
     { id: "sayonara", nome: "Sayonara", sexo: "F", foto: "fotos/sayonara.jpg", inteiras: ["fotos/sayonara-inteira.webp"], mae: "solange" },
     { id: "surama", nome: "Surama", sexo: "F", mae: "solange" },
-    { id: "pai", nome: "Sergio Mendes da Silva", sexo: "M", nasc: "18/04/1944", foto: "fotos/pai.jpg", inteiras: ["fotos/pai-inteira.jpg"], pai: "avo-p", mae: "avoh-p" },
-    { id: "mae", nome: "Maria da Conceição", completo: "Maria da Conceição da Silva", sexo: "F", nasc: "20/05/1946", foto: "fotos/mae.jpg", inteiras: ["fotos/mae-inteira-2.jpg", "fotos/mae-inteira.jpg"], pai: "avo-m", mae: "avoh-m" },
+    { id: "pai", apelido: "Vovô de Bigode", nome: "Sergio Mendes da Silva", sexo: "M", nasc: "18/04/1944", foto: "fotos/pai.jpg", inteiras: ["fotos/pai-inteira.jpg"], pai: "avo-p", mae: "avoh-p" },
+    { id: "mae", apelido: "Vovó Maria", nome: "Maria da Conceição", completo: "Maria da Conceição da Silva", sexo: "F", nasc: "20/05/1946", foto: "fotos/mae.jpg", inteiras: ["fotos/mae-inteira-2.jpg", "fotos/mae-inteira.jpg"], pai: "avo-m", mae: "avoh-m" },
     { id: "avo-p", nome: "Geronimo Mendes", falecido: true, sexo: "M" },
     { id: "avoh-p", nome: "Antonia Mendes", completo: "Antonia Mendes da Silva", falecido: true, sexo: "F" },
     { id: "avo-m", nome: "Manoel", falecido: true, sexo: "M" },
