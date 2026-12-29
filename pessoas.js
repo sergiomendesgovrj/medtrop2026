@@ -28,7 +28,7 @@ const FAMILIA = {
   ],
   pessoas: [
     { id: "sergio", destaque: true, nome: "Sergio Mendes", sexo: "M", nasc: "09/10/1972", foto: "fotos/sergio-2.jpg", inteiras: ["fotos/sergio-inteira-2.jpg", "fotos/casal-inteira.jpg"], pai: "pai", mae: "mae", conjuges: ["roberta"] },
-    { id: "roberta", destaque: true, nome: "Roberta Nobre", completo: "Roberta Nobre de Araújo", sexo: "F", pai: "r-pai", mae: "r-mae", nasc: "19/03/1976", foto: "fotos/roberta.jpg", inteiras: ["fotos/casal-inteira.jpg"] },
+    { id: "roberta", destaque: true, nome: "Roberta Nobre", completo: "Roberta Nobre de Araújo", sexo: "F", pai: "r-pai", mae: "r-mae", nasc: "19/03/1976", foto: "fotos/roberta.jpg", inteiras: ["fotos/roberta-inteira.jpg", "fotos/casal-inteira.jpg"] },
     // Mãe das gêmeas e os pais dela
     { id: "mariana-cecilia", nome: "Mariana Gomes", completo: "Mariana Cecília Gomes Silva", sexo: "F", foto: "fotos/mariana-cecilia.jpg", inteiras: ["fotos/mariana-cecilia-inteira.jpg"], pai: "milton", mae: "ana-gomes", parentesco: "Mãe das gêmeas" },
     // Irmã da Mariana (quem é a mais velha: não informado)
