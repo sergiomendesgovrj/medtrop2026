@@ -36,6 +36,7 @@ const FAMILIA = {
     { id: "ze-milton", nome: "Zé Milton", sexo: "M", foto: "fotos/ze-milton.jpg", inteiras: ["fotos/ze-milton-inteira.jpg"], parentesco: "Pai do Serginho", lado: "eu" },
     { id: "nana", apelido: "Vovó Naná", nome: "Ana (Naná)", sexo: "F", foto: "fotos/nana.jpg", inteiras: ["fotos/nana-inteira.jpg"], parentesco: "Mãe do Serginho", lado: "eu" },
     { id: "serginho", pai: "ze-milton", mae: "nana", apelido: "Dindo Serginho", nome: "Serginho", completo: "Sergio Lopes", sexo: "M", foto: "fotos/serginho-2.jpg", inteiras: ["fotos/serginho-2-inteira.jpg"], parentesco: "Marido da Mayara", historia: "Dindo das gêmeas.", lado: "eu" },
+    { id: "gabriel", nome: "Gabriel", sexo: "M", foto: "fotos/gabriel.jpg", inteiras: ["fotos/gabriel-inteira.jpg"], pai: "ze-milton", mae: "nana", parentesco: "Irmão do Serginho", lado: "eu" },
     { id: "miguel", nome: "Miguel Lopes", sexo: "M", nasc: "01/04/2017", foto: "fotos/miguel.jpg", inteiras: ["fotos/miguel-inteira.jpg"], pai: "serginho", mae: "mayara", parentesco: "Primo das gêmeas", lado: "eu" },
     { id: "isabela", nome: "Isabela (Bebela)", sexo: "F", nasc: "23/03/2021", foto: "fotos/isabela-2.jpg", inteiras: ["fotos/bebela-juju-inteira.jpg"], pai: "serginho", mae: "mayara", parentesco: "Prima das gêmeas", lado: "eu" },
     { id: "julia", nome: "Júlia (Juju)", sexo: "F", nasc: "01/02/2023", foto: "fotos/julia-2.jpg", inteiras: ["fotos/bebela-juju-inteira.jpg"], pai: "serginho", mae: "mayara", parentesco: "Prima das gêmeas", lado: "eu" },

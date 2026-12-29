@@ -203,8 +203,12 @@ function desce(id,gr,lado=1,menos=null){
     /* filhos só do cônjuge ficam embaixo dele */
     const s=grupo(filhos(c).filter(k=>!visto.has(k)&&ok(k)&&!P[G(k).pai===c?G(k).mae:G(k).pai]),gr+1,k=>desce(k,gr+1));
     if(s.k.length){const f=lado>0?folga(b,s.b):folga(s.b,b);if(f>-Infinity)x=lado>0?Math.max(x,f):Math.min(x,-f);junta(b,s.b,x);b.e.push({a:[x],x,k:s.k.map(v=>v+x),g:gr})}
-    if(sg.length){const o=bl(),xs=sg.map((_,i)=>(i-(sg.length-1)/2)*ST);sg.forEach((k,i)=>{pt(o,k,xs[i],gr-1);o.n.at(-1).de=c});o.c={};o.e.push({a:xs,x:0,k:[0],g:gr-1});junta(b,o,x)}
-    pt(b,c,x,gr);b.e.push({a:[ult,x],x:m,k:q.k.map(v=>v+m),g:gr});ult=x}
+    pt(b,c,x,gr);
+    /* os irmãos do cônjuge vão para o lado de fora, com os pais no meio deles */
+    if(sg.length){const o=bl(),xs=sg.map((_,i)=>(i-(sg.length-1)/2)*ST),ir=[x];
+      for(const k of irmaos(c).filter(k=>ok(k)&&!visto.has(k))){const s=desce(k,gr,lado);if(!s)continue;const u=lado>0?Math.max(ir.at(-1)+ST,folga(b,s)):Math.min(ir.at(-1)-ST,-folga(s,b));junta(b,s,u);ir.push(u)}
+      const m=(ir[0]+ir.at(-1))/2;sg.forEach((k,i)=>{pt(o,k,xs[i],gr-1);o.n.at(-1).de=c});o.c={};o.e.push({a:xs,x:0,k:ir.map(v=>v-m),g:gr-1});junta(b,o,m)}
+    b.e.push({a:[ult,x],x:m,k:q.k.map(v=>v+m),g:gr});ult=x}
   return b;
 }
 /* casamento anterior de quem está no centro: o ex-cônjuge fica à esquerda da pessoa, com os pais dele entre o pai dela e os tios.
