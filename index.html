@@ -176,14 +176,15 @@ for(const{id}of PS){
       t=!r.u&&!r.d?g(id,"Marido","Esposa"):!r.u&&r.d===1?g(id,"Genro","Nora"):r.u===1&&!r.d?g(id,"Padrasto","Madrasta"):r.u===1&&r.d===1?g(id,"Cunhado","Cunhada"):r.u===2&&r.d===1?g(id,"Tio","Tia")+" por casamento":g(id,"Marido","Esposa")+" de "+(G(c).nome||"").split(" ")[0]}
     else if(via){const[c,r]=via;l="conj";perto=!r.d||r.u<=1;
       t=!r.d?(r.u===1?g(id,"Sogro","Sogra"):g(id,"Avô","Avó")+(r.u>2?" distante":"")+" do cônjuge"):!r.u?g(id,"Enteado","Enteada"):r.u===1&&r.d===1?g(id,"Cunhado","Cunhada"):r.u===1&&r.d===2?g(id,"Sobrinho","Sobrinha")+" do cônjuge":"Família do cônjuge"}
-    else t="Família"}
+    /* quem teve filhos com o cônjuge também entra na linha direta, para os filhos dos dois aparecerem */
+    else{t="Família";perto=conj(EU).some(c=>conj(id).includes(c))}}
   info[id]={t:G(id).parentesco||t,l:G(id).lado||l,perto};
 }
 $("legC").hidden=!PS.some(p=>info[p.id].l==="conj");
 
 /* ---------- blocos: cada bloco guarda pontos {id,x,g}, ligações e o contorno por geração ---------- */
 const W=190,GAP=24,ST=W+GAP;
-let foco=EU,direta=false,visto,adia=null,leva=null,longe={},evita=null;
+let foco=EU,direta=false,visto,adia=null,antes=null,longe={},evita=null;
 const ok=id=>!direta||info[id].perto;
 const bl=()=>({n:[],e:[],c:{}});
 const pt=(b,id,x,gr)=>{b.n.push({id,x,g:gr});ext(b,gr,x-W/2,x+W/2)};
@@ -197,6 +198,8 @@ function grupo(ks,gr,mk){const b=bl(),xs=[];for(const k of ks){const o=mk(k);if(
 function desce(id,gr,lado=1,menos=null){
   if(visto.has(id))return null;visto.add(id);
   const b=bl();pt(b,id,0,gr);
+  /* quem já está desenhado embaixo do casal: os outros filhos ficam depois */
+  if(antes?.id===id)for(const k in antes.c)if(k>gr)ext(b,k,antes.c[k][0]+antes.x,antes.c[k][1]+antes.x);
   const fs=filhos(id).filter(k=>!visto.has(k)&&ok(k)),outro=k=>G(k).pai===id?G(k).mae:G(k).pai;
   const cs=conj(id).filter(c=>c!==menos&&c!==adia?.ex&&!visto.has(c)&&ok(c));
   const so=fs.filter(k=>!P[outro(k)]);
@@ -233,10 +236,18 @@ function casal(a,z,gr,q){
   const b=bl();
   if(!a||!z){const u=sobeB(a||z,gr,0);junta(b,u,0);
     if(q.k.length){junta(b,q.b,0);b.e.push({a:[0],x:0,k:q.k,g:gr})}return b}
-  /* irmãos de quem está à esquerda ficam entre o casal: os filhos sobem para junto dela e a linha do casal passa por baixo dos irmãos */
-  if(uniao(a,z).irmaosNoMeio&&q.k.length&&irmaos(a).some(ok)){
-    const x=ST/2-q.k[0];leva={id:a,b:q.b,x};const A=sobeB(a,gr,1,z);leva=null;
-    const Z=sobeB(z,gr,1,a),d=folga(A,Z);junta(b,A,-x);junta(b,Z,d-x);b.e.push({a:[-x,d-x],x:q.k[0],k:q.k,g:gr});return b}
+  /* casal lado a lado com os irmãos dos dois para o mesmo lado: primeiro os de quem está à esquerda, depois os do outro */
+  if(uniao(a,z).irmaosDepois&&q.k.length&&irmaos(a).some(ok)){
+    const pz=k=>[G(k).pai,G(k).mae].map(x=>P[x]&&!visto.has(x)&&ok(x)?x:null);
+    const A=desce(a,gr,-1,z);antes={id:z,c:q.b.c,x:-ST/2};const Z=desce(z,gr,1,a);antes=null;
+    junta(b,q.b,0);junta(b,A,-ST/2);junta(b,Z,ST/2);b.e.push({a:[-ST/2,ST/2],x:0,k:q.k,g:gr});
+    const xs=[-ST/2,ST/2].map((x0,i)=>{const id=[a,z][i],[p,m]=pz(id),k=[x0];if(!p&&!m)return{k};
+      const ir=filhos(p||m).filter(y=>y!==id&&ok(y)&&!visto.has(y)&&(!p||!m||(G(y).pai===p&&G(y).mae===m)));if(p&&m&&uniao(p,m).espelha)ir.reverse();
+      for(const y of ir){const o=desce(y,gr,1);if(!o)continue;const u=folga(b,o);junta(b,o,u);k.push(u)}return{p,m,k}});
+    /* os avós ficam acima do meio de cada grupo de irmãos */
+    let U0=null,c0=0;for(const{p,m,k}of xs){if(!p&&!m)continue;const ks=[...k],U=casal(p,m,gr-1,{b:bl(),k:ks}),c=Math.max((k[0]+k.at(-1))/2,U0?c0+folga(U0,U):-Infinity);
+      U.e.forEach(e=>{if(e.k===ks)e.k=k.map(v=>v-c)});junta(b,U,c);U0=U;c0=c}
+    return b}
   const ex=a===foco&&!gr&&P[G(a).pai]&&ok(G(a).pai)&&conj(a).find(c=>c!==z&&ok(c)&&pais(c).some(ok));
   const cont={n:[],e:[],c:Object.fromEntries(Object.entries(q.b.c).map(([k,v])=>[k,[...v]]))};q.b.n.forEach(n=>n.de&&ext(cont,n.g,n.x-W/2,n.x+W/2));
   if(!ex)evita={id:a,b:cont,x:ST/2};
@@ -254,7 +265,7 @@ function casal(a,z,gr,q){
 /* pessoa + irmãos + ancestrais, com a pessoa em x=0 */
 function sobeB(id,gr,lado,par=null){
   const [p,m]=[G(id).pai,G(id).mae].map(x=>P[x]&&!visto.has(x)&&ok(x)?x:null);
-  const pess=()=>{const o=desce(id,gr,lado||1,par);if(leva?.id===id)junta(o,leva.b,leva.x);return adia&&id===G(adia.id).pai?anterior(o,gr+1):o};
+  const pess=()=>{const o=desce(id,gr,lado||1,par);return adia&&id===G(adia.id).pai?anterior(o,gr+1):o};
   const ev=evita?.id===id?evita:null;evita=null;
   const linha=ir=>{
     /* tios com filhos ficam para fora dos sobrinhos, sem separar o casal nem cruzar as famílias */
@@ -274,6 +285,9 @@ function sobeB(id,gr,lado,par=null){
 function monta(){longe={};for(let i=0;;i++){const b=arma(),d={};
   for(const n of b.n)if(n.de)for(const o of b.n)if(o.g===n.g&&o.de!==n.de&&Math.abs(o.x-n.x)<W+GAP-1){
     const c=b.n.find(v=>v.id===n.de),fora=c.x<b.n.find(v=>v.id===conj(n.de)[0]).x?-1:1;d[n.de]=Math.max(d[n.de]||0,ST-fora*(n.x-o.x))}
+  /* a linha do cônjuge com o ex fica do mesmo tamanho da linha da pessoa com o ex dela (pedido do Sergio) */
+  if(foco===EU){const X=k=>b.n.find(n=>n.id===k)?.x,[s,ea]=conj(EU).filter(ok),eb=s&&conj(s).find(k=>k!==EU&&ok(k));
+    if(ea&&eb){const f=Math.abs(X(ea)-X(EU))-Math.abs(X(eb)-X(s));if(f>1)d[eb]=Math.max(d[eb]||0,f)}}
   if(i>5||!Object.keys(d).length)return b;for(const c in d)longe[c]=(longe[c]||0)+d[c]}}
 function arma(){
   visto=new Set();const s=conj(foco).filter(ok)[0];
