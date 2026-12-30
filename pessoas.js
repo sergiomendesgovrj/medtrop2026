@@ -3,6 +3,7 @@
    nasc, falec (texto livre), falecido (true, se a data não é conhecida), idadeDita ({anos, em}: idade informada sem a data de nascimento), local, foto ("fotos/id.jpg", recorte quadrado do rosto), inteiras [fotos grandes que abrem ao tocar na foto], historia,
    hora (do nascimento, aparece nas informações),
    apelido (aparece embaixo da foto no lugar do nome; nas informações vai o nome),
+   idadeFalec (idade ao falecer, quando não há as datas completas),
    destaque (true = círculo maior com anel dourado),
    irmaos [ids] (só quando os pais não são conhecidos),
    parentesco (só para corrigir o que a página calcula sozinha).
@@ -16,8 +17,6 @@ const FAMILIA = {
     // "rotulos" troca "Ex-esposa"/"Ex-marido" nas informações
     { casal: ["sergio", "mariana-cecilia"], separados: true, rotulos: { "mariana-cecilia": "Mãe das gêmeas", sergio: "Pai das gêmeas" } },
     { casal: ["pai", "mae"], separados: true },
-    // A Ana fica à esquerda do Milton, junto da irmã, para a Mariana não se afastar do Sergio
-    { casal: ["milton", "ana-gomes"], esquerda: "ana-gomes" },
     // "espelha" inverte, só no desenho, a ordem dos filhos do casal (ordens pedidas pelo Sergio):
     // pai dele, Sandra, Solange, Celso, Selmo, para a esquerda; Dona Gina, Tia Nida, Tio Zé, Otaciano, para a direita
     { casal: ["avo-p", "avoh-p"], espelha: true },
@@ -40,7 +39,13 @@ const FAMILIA = {
     { id: "miguel", nome: "Miguel Lopes", sexo: "M", nasc: "01/04/2017", foto: "fotos/miguel.jpg", inteiras: ["fotos/miguel-inteira.jpg"], pai: "serginho", mae: "mayara", parentesco: "Primo das gêmeas", lado: "eu" },
     { id: "isabela", nome: "Isabela (Bebela)", sexo: "F", nasc: "23/03/2021", foto: "fotos/isabela-2.jpg", inteiras: ["fotos/bebela-juju-inteira.jpg"], pai: "serginho", mae: "mayara", parentesco: "Prima das gêmeas", lado: "eu" },
     { id: "julia", nome: "Júlia (Juju)", sexo: "F", nasc: "01/02/2023", foto: "fotos/julia-2.jpg", inteiras: ["fotos/bebela-juju-inteira.jpg"], pai: "serginho", mae: "mayara", parentesco: "Prima das gêmeas", lado: "eu" },
-    { id: "milton", apelido: "Vovô Milton", nome: "Milton Carlos", completo: "Milton Carlos da Silva", sexo: "M", foto: "fotos/milton.jpg", inteiras: ["fotos/milton-inteira.jpg"], parentesco: "Avô materno das gêmeas", lado: "eu" },
+    { id: "dorvalino", apelido: "Biso Dorvalino", nome: "Dorvalino", sexo: "M", falec: "2025", idadeFalec: 95, foto: "fotos/dorvalino.jpg", inteiras: ["fotos/dorvalino-inteira.jpg"], parentesco: "Bisavô das gêmeas", lado: "eu" },
+    { id: "milton-mae", sexo: "F", falecido: true, conjuges: ["dorvalino"], parentesco: "Bisavó das gêmeas", lado: "eu" },
+    { id: "milton", pai: "dorvalino", mae: "milton-mae", apelido: "Vovô Milton", nome: "Milton Carlos", completo: "Milton Carlos da Silva", sexo: "M", foto: "fotos/milton.jpg", inteiras: ["fotos/milton-inteira.jpg"], parentesco: "Avô materno das gêmeas", lado: "eu" },
+    { id: "fatima", apelido: "Tia Fatinha", nome: "Fátima Leite", sexo: "F", foto: "fotos/fatima.jpg", inteiras: ["fotos/fatima-luciano-inteira.webp"], pai: "dorvalino", mae: "milton-mae", conjuges: ["luciano-fatima"], parentesco: "Tia-avó das gêmeas", lado: "eu" },
+    { id: "luciano-fatima", nome: "Luciano", sexo: "M", foto: "fotos/luciano-fatima.jpg", inteiras: ["fotos/fatima-luciano-inteira.webp"], parentesco: "Marido da Fátima", lado: "eu" },
+    { id: "fernanda-leite", nome: "Fernanda Leite", sexo: "F", foto: "fotos/fernanda-leite.jpg", inteiras: ["fotos/fernanda-leite-inteira.jpg"], pai: "luciano-fatima", mae: "fatima", parentesco: "Prima da Mariana", lado: "eu" },
+    { id: "matheus-leite", nome: "Matheus Leite", sexo: "M", foto: "fotos/matheus-leite.jpg", inteiras: ["fotos/matheus-leite-inteira.jpg"], pai: "luciano-fatima", mae: "fatima", parentesco: "Primo da Mariana", lado: "eu" },
     { id: "ana-gomes", apelido: "Vovó Ana", nome: "Ana Gomes", completo: "Ana Gomes da Silva", sexo: "F", foto: "fotos/ana-gomes.jpg", inteiras: ["fotos/ana-gomes-inteira.jpg"], parentesco: "Avó materna das gêmeas", lado: "eu" },
     // Irmã da Ana (quem é a mais velha: não informado). Os pais das duas não foram informados
     { id: "maria-lucia", nome: "Maria Lúcia", sexo: "F", foto: "fotos/maria-lucia.jpg", inteiras: ["fotos/maria-lucia-inteira.jpg"], irmaos: ["ana-gomes"], parentesco: "Tia-avó das gêmeas", lado: "eu" },
