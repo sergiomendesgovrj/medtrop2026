@@ -16,14 +16,15 @@ const FAMILIA = {
     { casal: ["sergio", "roberta"], data: "18/07/2025" },
     // "rotulos" troca "Ex-esposa"/"Ex-marido" nas informações
     { casal: ["sergio", "mariana-cecilia"], separados: true, rotulos: { "mariana-cecilia": "Mãe das gêmeas", sergio: "Pai das gêmeas" } },
+    { casal: ["roberta", "joelson"], separados: true, rotulos: { joelson: "Pai do Joel e da Rebeca", roberta: "Mãe do Joel e da Rebeca" } },
     { casal: ["pai", "mae"], separados: true },
     // "espelha" inverte, só no desenho, a ordem dos filhos do casal (ordens pedidas pelo Sergio):
     // pai dele, Sandra, Solange, Celso, Selmo, para a esquerda; Dona Gina, Tia Nida, Tio Zé, Otaciano, para a direita
     { casal: ["avo-p", "avoh-p"], espelha: true },
     { casal: ["r-avo-m", "r-avoh-m"], espelha: true },
     // "esquerda" diz quem do casal fica à esquerda. A Dona Gina fica à esquerda porque o Tião é o mais velho dos irmãos.
-    // "irmaosNoMeio" deixa os irmãos dela entre os dois, para a Roberta ficar perto do Sergio.
-    { casal: ["r-pai", "r-mae"], esquerda: "r-mae", irmaosNoMeio: true },
+    // "irmaosDepois" deixa o casal lado a lado e põe os irmãos dela depois do Tião, e os dele em seguida.
+    { casal: ["r-pai", "r-mae"], esquerda: "r-mae", irmaosDepois: true },
   ],
   pessoas: [
     { id: "sergio", destaque: true, nome: "Sergio Mendes", sexo: "M", nasc: "09/10/1972", foto: "fotos/sergio-2.jpg", inteiras: ["fotos/sergio-inteira-2.jpg", "fotos/casal-inteira.jpg"], pai: "pai", mae: "mae", conjuges: ["roberta"] },
@@ -53,8 +54,9 @@ const FAMILIA = {
     { id: "duda", nome: "Maria Eduarda (Duda)", completo: "Maria Eduarda Gomes Silva Mendes (Duda)", sexo: "F", nasc: "26/11/2015", hora: "0h06", foto: "fotos/duda.jpg", inteiras: ["fotos/duda-inteira.jpg"], pai: "sergio", mae: "mariana-cecilia", parentesco: "Filha (gêmea)" },
     { id: "bia", nome: "Maria Beatriz (Bia)", completo: "Maria Beatriz Gomes Silva Mendes (Bia)", sexo: "F", nasc: "26/11/2015", hora: "0h09", foto: "fotos/bia-2.jpg", inteiras: ["fotos/bia-inteira.jpg"], pai: "sergio", mae: "mariana-cecilia", parentesco: "Filha (gêmea)" },
     // Filhos da Roberta. Pai ainda não informado.
-    { id: "joel", nome: "Joel Nobre", completo: "Joel Nobre Cavalcante Adriano", sexo: "M", nasc: "24/01/1997", foto: "fotos/joel.jpg", inteiras: ["fotos/joel-inteira.jpg"], mae: "roberta", parentesco: "Filho da Roberta" },
-    { id: "rebeca", nome: "Rebeca Nobre", completo: "Rebeca Nobre Cavalcante Adriano", sexo: "F", nasc: "27/05/2004", foto: "fotos/rebeca.jpg", inteiras: ["fotos/rebeca-inteira.jpg"], mae: "roberta", parentesco: "Filha da Roberta" },
+    { id: "joelson", nome: "Joelson", sexo: "M", parentesco: "Pai do Joel e da Rebeca", lado: "conj" },
+    { id: "joel", nome: "Joel Nobre", completo: "Joel Nobre Cavalcante Adriano", sexo: "M", nasc: "24/01/1997", foto: "fotos/joel.jpg", inteiras: ["fotos/joel-inteira.jpg"], pai: "joelson", mae: "roberta", parentesco: "Filho da Roberta" },
+    { id: "rebeca", nome: "Rebeca Nobre", completo: "Rebeca Nobre Cavalcante Adriano", sexo: "F", nasc: "27/05/2004", foto: "fotos/rebeca.jpg", inteiras: ["fotos/rebeca-inteira.jpg"], pai: "joelson", mae: "roberta", parentesco: "Filha da Roberta" },
     // Irmãos do pai do Sergio e os filhos deles (ordem de idade não informada)
     { id: "sandra", nome: "Sandra", sexo: "F", foto: "fotos/sandra.jpg", inteiras: ["fotos/sandra-inteira.jpg"], pai: "avo-p", mae: "avoh-p" },
     { id: "solange", nome: "Solange", sexo: "F", pai: "avo-p", mae: "avoh-p" },
