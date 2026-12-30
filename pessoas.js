@@ -83,8 +83,8 @@ const FAMILIA = {
     { id: "marlene", nome: "Marlene", foto: "fotos/marlene.jpg", inteiras: ["fotos/marlene-inteira.jpg"], sexo: "F", pai: "r-avo-p", mae: "r-avoh-p", parentesco: "Tia da Roberta" },
     { id: "didi", nome: "Edirce (Didi)", sexo: "F", foto: "fotos/didi-2.jpg", inteiras: ["fotos/didi-inteira.jpg", "fotos/irmaos-tiao-inteira.jpg"], pai: "r-avo-p", mae: "r-avoh-p", parentesco: "Tia da Roberta", historia: "Não se casou. Mora com a irmã Gilma." },
     // Outra família do Tião. Nome da mãe da Ainoã ainda não informado.
-    { id: "ainoa", nome: "Ainoã", sexo: "F", pai: "r-pai", mae: "r-pai-esposa", parentesco: "Meia-irmã da Roberta" },
-    { id: "r-pai-esposa", sexo: "F", parentesco: "Outra esposa do Tião", lado: "conj" },
+    { id: "ainoa", nome: "Ainoã", sexo: "F", foto: "fotos/ainoa.jpg", inteiras: ["fotos/ainoa-inteira.jpg"], pai: "r-pai", mae: "r-pai-esposa", parentesco: "Meia-irmã da Roberta" },
+    { id: "r-pai-esposa", nome: "Solimar", sexo: "F", foto: "fotos/solimar.jpg", inteiras: ["fotos/solimar-inteira.jpg"], parentesco: "Mãe da Ainoã", lado: "conj" },
     // Filhas do Manoel (ordem de idade não informada)
     { id: "erica", nome: "Érica", sexo: "F", pai: "manoel", parentesco: "Prima da Roberta" },
     { id: "renata", nome: "Renata", sexo: "F", pai: "manoel", parentesco: "Prima da Roberta" },
