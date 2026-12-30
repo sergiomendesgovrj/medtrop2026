@@ -183,7 +183,7 @@ $("legC").hidden=!PS.some(p=>info[p.id].l==="conj");
 
 /* ---------- blocos: cada bloco guarda pontos {id,x,g}, ligações e o contorno por geração ---------- */
 const W=190,GAP=24,ST=W+GAP;
-let foco=EU,direta=false,visto,adia=null,leva=null,longe={};
+let foco=EU,direta=false,visto,adia=null,leva=null,longe={},evita=null;
 const ok=id=>!direta||info[id].perto;
 const bl=()=>({n:[],e:[],c:{}});
 const pt=(b,id,x,gr)=>{b.n.push({id,x,g:gr});ext(b,gr,x-W/2,x+W/2)};
@@ -238,9 +238,16 @@ function casal(a,z,gr,q){
     const x=ST/2-q.k[0];leva={id:a,b:q.b,x};const A=sobeB(a,gr,1,z);leva=null;
     const Z=sobeB(z,gr,1,a),d=folga(A,Z);junta(b,A,-x);junta(b,Z,d-x);b.e.push({a:[-x,d-x],x:q.k[0],k:q.k,g:gr});return b}
   const ex=a===foco&&!gr&&P[G(a).pai]&&ok(G(a).pai)&&conj(a).find(c=>c!==z&&ok(c)&&pais(c).some(ok));
-  if(ex)adia={id:a,ex};const A=sobeB(a,gr,-1,z);
+  const cont={n:[],e:[],c:Object.fromEntries(Object.entries(q.b.c).map(([k,v])=>[k,[...v]]))};q.b.n.forEach(n=>n.de&&ext(cont,n.g,n.x-W/2,n.x+W/2));
+  if(!ex)evita={id:a,b:cont,x:ST/2};
+  if(ex)adia={id:a,ex};const A=sobeB(a,gr,-1,z);if(!ex)evita={id:z,b:cont,x:-ST/2};
   if(ex){const em=i=>A.n.find(n=>n.id===i).x,k=adia.k.map(em);A.e.push({a:[em(ex),0],x:k.length?(k[0]+k.at(-1))/2:em(ex)/2,k,g:gr});adia=null}
   const Z=sobeB(z,gr,1,a);
+  /* se os filhos trazem gente para a linha do casal (os pais de um cônjuge), o casal fica junto e vai para o vão livre mais próximo */
+  const ja=q.b.n.filter(n=>n.g<=gr&&!n.de);
+  if(ja.length&&!ex){const C=bl(),dz=Math.max(ST,folga(A,Z));junta(C,A,-dz/2);junta(C,Z,dz/2);
+    let s=0;for(let i=0;i<400;i++){s=(i%2?1:-1)*Math.ceil(i/2)*ST/4;if(!C.n.some(n=>ja.some(j=>j.g===n.g&&Math.abs(j.x-n.x-s)<ST-1)))break}
+    junta(b,C,s);junta(b,q.b,0);b.e.push({a:[s-dz/2,s+dz/2],x:s,k:q.k,g:gr});return b}
   let d=ST/2;d=Math.max(d,folga(A,Z)/2,folga(A,q.b),folga(q.b,Z));
   junta(b,A,-d);junta(b,q.b,0);junta(b,Z,d);b.e.push({a:[-d,d],x:0,k:q.k,g:gr});return b;
 }
@@ -248,7 +255,13 @@ function casal(a,z,gr,q){
 function sobeB(id,gr,lado,par=null){
   const [p,m]=[G(id).pai,G(id).mae].map(x=>P[x]&&!visto.has(x)&&ok(x)?x:null);
   const pess=()=>{const o=desce(id,gr,lado||1,par);if(leva?.id===id)junta(o,leva.b,leva.x);return adia&&id===G(adia.id).pai?anterior(o,gr+1):o};
-  const linha=ir=>{let i=-1,n=0;const ks=lado<0?[...ir,id]:lado>0?[id,...ir]:PS.map(x=>x.id).filter(k=>k===id||ir.includes(k)),
+  const ev=evita?.id===id?evita:null;evita=null;
+  const linha=ir=>{
+    /* tios com filhos ficam para fora dos sobrinhos, sem separar o casal nem cruzar as famílias */
+    if(ev&&lado&&ir.length){const b=pess()||bl(),k=[0],s=lado>0;for(const y of s?ir:[...ir].reverse()){const o=desce(y,gr,lado);if(!o)continue;
+        const u=s?Math.max(k.at(-1)+ST,folga(b,o),ev.x+folga(ev.b,o)):Math.min(k.at(-1)-ST,-folga(o,b),ev.x-folga(o,ev.b));junta(b,o,u);k.push(u)}
+      const c=(k[0]+k.at(-1))/2,r=bl();junta(r,b,-c);return[{b:r,k:k.map(v=>v-c).sort((m,n)=>m-n)},-c]}
+    let i=-1,n=0;const ks=lado<0?[...ir,id]:lado>0?[id,...ir]:PS.map(x=>x.id).filter(k=>k===id||ir.includes(k)),
     q=grupo(ks,gr,k=>{const o=k===id?pess():desce(k,gr,lado||1);if(o){if(k===id)i=n;n++}return o});return[q,q.k[i]||0]};
   if(!p&&!m){const ir=soltos(id).filter(k=>ok(k)&&!visto.has(k));if(!ir.length)return pess()||bl();
     const[q,x]=linha(ir),r=bl();junta(q.b,{n:[],c:{},e:[{a:[],x:q.k[0],k:q.k,g:gr-1,solto:info[id].l}]},0);junta(r,q.b,-x);return r}
@@ -303,8 +316,11 @@ function desenha(){
       if(u.separados)sep+=t;else if(des)volta+=`<path d="${t}" fill="none" stroke="var(--${info[id(a0)].l})" stroke-width="2.5"/>`;else d+=t;
       if(u.data&&!u.separados&&des)rot+=`<text x="${q(livre(b,e.g,a0+ST/2,a1-ST/2))}" y="${dy+16}" fill="var(--eu)" stroke="#fff" stroke-width="5" paint-order="stroke">Casados em ${esc(u.data)}</text>`;
       else if(u.data&&!u.separados)rot+=`<text x="${q((a0+a1)/2)}" y="${cy-24}">Casados em<tspan x="${q((a0+a1)/2)}" dy="16">${esc(u.data)}</tspan></text>`}
+    /* irmãos no meio da barra de outra família: barra própria, mais baixa e na cor deles, para não parecerem filhos dela */
+    const vao=e=>[Math.min(e.x,...e.k),Math.max(e.x,...e.k)],[v0,v1]=vao(e),dentro=e.k.length&&!e.solto&&b.e.some(o=>{const[o0,o1]=vao(o);return o!==e&&!o.solto&&o.g===e.g&&o.k.length&&o0<v1&&o1>v0&&o1-o0>v1-v0});
     if(e.solto){const t=y[e.g+1];volta+=`<path d="${e.k.map(k=>`M${q(k)} ${t}V${t-13}`).join("")}M${q(Math.min(...e.k))} ${t-13}H${q(Math.max(...e.k))}" fill="none" stroke="var(--${e.solto})" stroke-width="2"/>`}
-    else if(e.k.length){const by=y[e.g+1]-26-al[e.g+1],s=des?dy:e.a.length>1?cy:pe(e.x);
+    else if(e.k.length){const by=y[e.g+1]-26-al[e.g+1]+(dentro?13:0),s=des?dy:e.a.length>1?cy:pe(e.x);
+      if(dentro){const id=b.n.find(n=>n.g===e.g+1&&Math.abs(n.x-e.k[0])<1).id;volta+=`<path d="M${q(e.x)} ${s}V${by}M${q(v0)} ${by}H${q(v1)}${e.k.map(k=>`M${q(k)} ${by}V${y[e.g+1]}`).join("")}" fill="none" stroke="var(--${info[id].l})" stroke-width="2"/>`;continue}
       d+=`M${q(e.x)} ${s}V${by}`;const m=[e.x,...e.k];d+=`M${q(Math.min(...m))} ${by}H${q(Math.max(...m))}`;e.k.forEach(k=>d+=`M${q(k)} ${by}V${y[e.g+1]}`)}}
   T.insertAdjacentHTML("afterbegin",`<svg width="${TW}" height="${TH}"><path d="${d}" fill="none" stroke="#aeb5c2" stroke-width="2"/><path d="${sep}" fill="none" stroke="#aeb5c2" stroke-width="2" stroke-dasharray="7 6"/>${volta}<g font-size="12" fill="#5d6472" text-anchor="middle">${rot}</g></svg>`);
   $("volta").hidden=foco===EU;$("volta").textContent="Voltar para "+nome(G(EU)).split(" ")[0];
@@ -318,7 +334,8 @@ function mostra(){desenha();zoom(Math.max(cabe(),innerWidth<700?.45:.6));centra(
 
 /* ---------- cartão que vira, ao tocar no nome ---------- */
 /* só com o ano de nascimento, a idade informada vale até o fim do ano em que foi dita */
-function idade(p){if(/^\d{4}$/.test(p.nasc||"")&&p.idadeDita&&!p.falec&&!p.falecido)return p.idadeDita.em.endsWith(new Date().getFullYear())?p.idadeDita.anos+" anos":"";
+function idade(p){if(p.falec&&p.idadeFalec)return p.idadeFalec+" anos";
+  if(/^\d{4}$/.test(p.nasc||"")&&p.idadeDita&&!p.falec&&!p.falecido)return p.idadeDita.em.endsWith(new Date().getFullYear())?p.idadeDita.anos+" anos":"";
   const d=t=>{const m=/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(t||"");return m&&[+m[3],+m[2],+m[1]]},h=new Date(),a=d(p.nasc),b=p.falec?d(p.falec):p.falecido?null:[h.getFullYear(),h.getMonth()+1,h.getDate()];
   if(!a||!b)return"";const n=b[0]-a[0]-(b[1]<a[1]||b[1]===a[1]&&b[2]<a[2]?1:0);return n+(n===1?" ano":" anos")}
 function verso(id){const p=G(id),i=idade(p),nm=ids=>ids.filter(x=>G(x).nome).map(x=>esc(G(x).nome)).join("<br>"),
