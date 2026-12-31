@@ -30,7 +30,7 @@ const FAMILIA = {
     { id: "sergio", destaque: true, nome: "Sergio Mendes", sexo: "M", nasc: "09/10/1972", foto: "fotos/sergio-2.jpg", inteiras: ["fotos/sergio-inteira-2.jpg", "fotos/casal-inteira.jpg"], pai: "pai", mae: "mae", conjuges: ["roberta"] },
     { id: "roberta", destaque: true, nome: "Roberta Nobre", completo: "Roberta Nobre de Araújo", sexo: "F", pai: "r-pai", mae: "r-mae", nasc: "19/03/1976", foto: "fotos/roberta.jpg", inteiras: ["fotos/roberta-inteira.jpg", "fotos/casal-inteira.jpg"] },
     // Mãe das gêmeas e os pais dela
-    { id: "mariana-cecilia", nome: "Mariana Gomes", completo: "Mariana Cecília Gomes Silva", sexo: "F", foto: "fotos/mariana-cecilia.jpg", inteiras: ["fotos/mariana-cecilia-inteira.jpg"], pai: "milton", mae: "ana-gomes", parentesco: "Mãe das gêmeas" },
+    { id: "mariana-cecilia", nome: "Mariana Gomes", completo: "Mariana Cecília Gomes Silva", sexo: "F", nasc: "27/12/1983", foto: "fotos/mariana-cecilia.jpg", inteiras: ["fotos/mariana-cecilia-inteira.jpg"], pai: "milton", mae: "ana-gomes", parentesco: "Mãe das gêmeas" },
     // Irmã da Mariana (quem é a mais velha: não informado)
     { id: "mayara", apelido: "Dinda Mayara", nome: "Mayara Gomes", completo: "Mayara Cecília Gomes", sexo: "F", foto: "fotos/mayara-2.jpg", inteiras: ["fotos/mayara-2-inteira.jpg"], pai: "milton", mae: "ana-gomes", conjuges: ["serginho"], parentesco: "Tia materna das gêmeas", historia: "Dinda das gêmeas.", lado: "eu" },
     { id: "ze-milton", nome: "Zé Milton", sexo: "M", foto: "fotos/ze-milton.jpg", inteiras: ["fotos/ze-milton-inteira.jpg"], parentesco: "Pai do Serginho", lado: "eu" },
@@ -44,12 +44,12 @@ const FAMILIA = {
     { id: "milton-mae", sexo: "F", falecido: true, conjuges: ["dorvalino"], parentesco: "Bisavó das gêmeas", lado: "eu" },
     { id: "milton", pai: "dorvalino", mae: "milton-mae", apelido: "Vovô Milton", nome: "Milton Carlos", completo: "Milton Carlos da Silva", sexo: "M", foto: "fotos/milton.jpg", inteiras: ["fotos/milton-inteira.jpg"], parentesco: "Avô materno das gêmeas", lado: "eu" },
     { id: "fatima", apelido: "Tia Fatinha", nome: "Fátima Leite", sexo: "F", foto: "fotos/fatima.jpg", inteiras: ["fotos/fatima-luciano-inteira.webp"], pai: "dorvalino", mae: "milton-mae", conjuges: ["luciano-fatima"], parentesco: "Tia-avó das gêmeas", lado: "eu" },
+    { id: "maria-lucia", nome: "Maria Lúcia", sexo: "F", foto: "fotos/maria-lucia.jpg", inteiras: ["fotos/maria-lucia-inteira.jpg"], pai: "dorvalino", mae: "milton-mae", parentesco: "Tia-avó das gêmeas", lado: "eu" },
     { id: "luciano-fatima", nome: "Luciano", sexo: "M", foto: "fotos/luciano-fatima.jpg", inteiras: ["fotos/fatima-luciano-inteira.webp"], parentesco: "Marido da Fátima", lado: "eu" },
     { id: "fernanda-leite", nome: "Fernanda Leite", sexo: "F", foto: "fotos/fernanda-leite.jpg", inteiras: ["fotos/fernanda-leite-inteira.jpg"], pai: "luciano-fatima", mae: "fatima", parentesco: "Prima da Mariana", lado: "eu" },
     { id: "matheus-leite", nome: "Matheus Leite", sexo: "M", foto: "fotos/matheus-leite.jpg", inteiras: ["fotos/matheus-leite-inteira.jpg"], pai: "luciano-fatima", mae: "fatima", parentesco: "Primo da Mariana", lado: "eu" },
     { id: "ana-gomes", apelido: "Vovó Ana", nome: "Ana Gomes", completo: "Ana Gomes da Silva", sexo: "F", foto: "fotos/ana-gomes.jpg", inteiras: ["fotos/ana-gomes-inteira.jpg"], parentesco: "Avó materna das gêmeas", lado: "eu" },
     // Irmã da Ana (quem é a mais velha: não informado). Os pais das duas não foram informados
-    { id: "maria-lucia", nome: "Maria Lúcia", sexo: "F", foto: "fotos/maria-lucia.jpg", inteiras: ["fotos/maria-lucia-inteira.jpg"], irmaos: ["ana-gomes"], parentesco: "Tia-avó das gêmeas", lado: "eu" },
     // Gêmeas
     { id: "duda", nome: "Maria Eduarda (Duda)", completo: "Maria Eduarda Gomes Silva Mendes (Duda)", sexo: "F", nasc: "26/11/2015", hora: "0h06", foto: "fotos/duda.jpg", inteiras: ["fotos/duda-inteira.jpg"], pai: "sergio", mae: "mariana-cecilia", parentesco: "Filha (gêmea)" },
     { id: "bia", nome: "Maria Beatriz (Bia)", completo: "Maria Beatriz Gomes Silva Mendes (Bia)", sexo: "F", nasc: "26/11/2015", hora: "0h09", foto: "fotos/bia-2.jpg", inteiras: ["fotos/bia-inteira.jpg"], pai: "sergio", mae: "mariana-cecilia", parentesco: "Filha (gêmea)" },
